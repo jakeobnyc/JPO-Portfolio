@@ -15,11 +15,12 @@
 :root {
   --paper: #F3EAD7; --card: #FAF5E8; --photo: #FFFDF7; --rule: #E3D6BA; --rule-2: #d6c59f; --margin: #e2a39a;
   --ink: #3a2814; --ink-b: #7A4B1E; --muted: #6f5c40; --faint: #bfae8a;
-  --accent: #C27C2C; --green: #3C7A56; --stamp: #D0342C;
+  --accent: #C27C2C; --gold: #D9A520; --green: #3C7A56; --stamp: #D0342C;
   --serif: "Spectral", Georgia, serif; --hand: "Caveat", "Bradley Hand", cursive; --mono: "Geist Mono", ui-monospace, monospace;
   color-scheme: light;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; color: var(--ink); font: 1.0625rem/1.5 var(--serif);
@@ -39,7 +40,7 @@ h1 { font: italic 400 clamp(2.4rem, 7vw, 4rem)/1.02 var(--serif); margin: 0 0 0.
 form { display: flex; flex-direction: column; gap: 2rem; }
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 legend { padding: 0; margin-bottom: 1.25rem; font: 600 0.7rem var(--serif); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-b); }
-.films { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: 2.1rem 1.5rem; padding-top: 0.5rem; }
+.films { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: 2.6rem 1.5rem; padding-top: 2.4rem; }
 .film {
   position: relative; display: flex; flex-direction: column; background: var(--photo); padding: 0.6rem 0.6rem 0.8rem;
   box-shadow: 0 1px 0 var(--rule-2), 0 12px 22px -14px rgba(58,40,20,.55); transition: transform .25s ease, box-shadow .25s ease;
@@ -49,10 +50,17 @@ legend { padding: 0; margin-bottom: 1.25rem; font: 600 0.7rem var(--serif); lett
 .film:nth-child(3n+2) { transform: rotate(0.9deg); }
 .film:nth-child(3n) { transform: rotate(-0.4deg); }
 .film:hover { transform: rotate(0) translateY(-4px); }
-.film:has(input:checked) { transform: rotate(0) translateY(-6px); box-shadow: 0 0 0 2px var(--accent), 0 18px 28px -16px rgba(58,40,20,.6); }
-.film:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 4px; }
+.film:has(.pick input:checked) { transform: rotate(0) translateY(-6px); box-shadow: 0 0 0 2px var(--accent), 0 18px 28px -16px rgba(58,40,20,.6); }
+.film:has(.pick input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 4px; }
+/* The film or films with the most votes: lifted forward with a gold edge and glow. */
+.film.leading, .film.leading:has(.pick input:checked), .film.leading:hover { transform: rotate(0) translateY(-8px) scale(1.04); z-index: 1; }
+.film.leading { box-shadow: 0 0 0 2.5px var(--gold), 0 0 30px 8px rgba(217,165,32,.7), 0 18px 28px -16px rgba(58,40,20,.6); }
+.film.leading:has(.pick input:checked) { box-shadow: 0 0 0 2px var(--accent), 0 0 0 5px var(--gold), 0 0 34px 10px rgba(217,165,32,.7), 0 18px 28px -16px rgba(58,40,20,.6); }
+.crown { display: none; position: absolute; left: 50%; top: -2.35rem; z-index: 3; width: 3.3rem; height: auto; margin-left: -1.65rem; transform: rotate(-3deg); pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(58,40,20,.45)); }
+.film.leading .crown { display: block; }
 .film label { position: relative; display: flex; flex-direction: column; cursor: pointer; flex: 1; }
-.film:has(input:checked) label::after {
+.film:has(.pick input:checked) label::after {
   content: "Your pick"; position: absolute; right: 0.5rem; top: 0.6rem; font: 600 0.62rem var(--serif); letter-spacing: 0.1em; text-transform: uppercase;
   color: var(--photo); background: var(--accent); padding: 0.2rem 0.5rem; border-radius: 2px; transform: rotate(4deg);
 }
@@ -104,6 +112,36 @@ footer p { margin: 0; font: 600 1.6rem/1.1 var(--hand); color: var(--accent); }
   color: var(--stamp); background: var(--photo); border: 3px solid var(--stamp); border-radius: 3px; padding: 0.35rem 0.5rem; transform: rotate(-8deg);
   box-shadow: 0 6px 14px -8px rgba(58,40,20,.7);
 }
+.film.suggest { background: transparent; box-shadow: none; border: 2px dashed var(--accent); padding: 0.9rem 0.8rem 1rem; gap: 0.6rem; justify-content: center; }
+.film.suggest::before { background: rgba(234,217,174,.6); }
+.film.suggest:hover { transform: rotate(-1.4deg); }
+.suggest h2 { margin: 0; font: 600 1.9rem/1 var(--hand); color: var(--accent); }
+.suggest p { margin: 0; font-size: 0.85rem; color: var(--muted); }
+.suggest input {
+  width: 100%; font: 500 0.82rem var(--mono); color: var(--ink); background: var(--photo); border: 1px solid var(--rule-2);
+  border-radius: 2px; padding: 0.55rem 0.5rem; min-height: 2.75rem;
+}
+.suggest input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.suggest button { font-size: 1.05rem; min-height: 2.75rem; padding: 0 1rem; }
+.suggest .note { min-height: 1.2em; font: 500 1.15rem/1.1 var(--hand); color: var(--green); }
+.suggest .note.err { color: var(--stamp); }
+.noposter {
+  display: flex; align-items: center; justify-content: center; aspect-ratio: 2 / 3; padding: 0.8rem; text-align: center;
+  background: var(--card); border: 1px solid var(--rule-2); font: italic 500 1.2rem/1.15 var(--serif); color: var(--ink-b);
+}
+.by { font: 600 1.15rem/1.1 var(--hand); color: var(--accent); padding: 0 0 0.3rem; }
+.drop {
+  position: absolute; top: -0.7rem; right: -0.7rem; z-index: 3; display: flex; align-items: center; justify-content: center;
+  width: 2rem; height: 2rem; min-height: 0; padding: 0; border-radius: 50%; font: 700 1.1rem/1 var(--serif);
+  color: var(--photo); background: var(--stamp); box-shadow: 0 2px 6px -2px rgba(58,40,20,.6);
+}
+.admin {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; padding: 0.6rem 0.9rem;
+  border: 1.5px solid var(--stamp); border-radius: 3px; background: var(--card);
+}
+.admin strong { font: 600 0.68rem var(--serif); letter-spacing: 0.12em; text-transform: uppercase; color: var(--stamp); }
+.admin span { flex: 1 1 12rem; font-size: 0.85rem; color: var(--muted); }
+.admin button { font-size: 1rem; min-height: 2.5rem; padding: 0 1rem; background: var(--stamp); box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .bar span, .film { transition: none; } }
 </style>
 </head>
@@ -112,19 +150,23 @@ footer p { margin: 0; font: 600 1.6rem/1.1 var(--hand); color: var(--accent); }
   <header>
     <p class="eyebrow">The Wednesday ledger · movie night</p>
     <h1>What are we watching Wednesday?</h1>
-    <p class="lede">Seven films are up. Pick one, sign your name and cast your vote. You can change it any time, and everyone sees the count.</p>
+    <p class="lede">Seven films are up. Pick up to three, sign your name and cast your votes. You can change them any time, and everyone sees the count. Missing a film? Suggest it with its Letterboxd link.</p>
   </header>
   <p class="banner" id="banner" hidden>Preview · votes stay in this browser</p>
+  <div class="admin" id="admin" hidden>
+    <strong>Admin</strong><span>Only this browser sees the × on each card and this button.</span>
+    <button type="button" id="reset-btn">Reset votes</button>
+  </div>
   <form id="poll" novalidate>
     <fieldset>
-      <legend>Tonight's contenders: tap a poster to pick</legend>
+      <legend>The contenders: tap up to three posters</legend>
       <div class="films" id="films"></div>
     </fieldset>
     <div class="cast">
       <label class="name" for="voter-name">Signed
         <input id="voter-name" name="name" type="text" autocomplete="given-name" maxlength="30" required>
       </label>
-      <button type="submit" id="cast-btn">Cast vote</button>
+      <button type="submit" id="cast-btn">Cast my votes</button>
       <p id="status" role="status" aria-live="polite"></p>
     </div>
   </form>
@@ -132,18 +174,99 @@ footer p { margin: 0; font: 600 1.6rem/1.1 var(--hand); color: var(--accent); }
 </main>
 <script>
 // Vote store. Leave url and key empty for a preview that saves only in this browser.
-const CONFIG = { url: "https://pzryytraeoietnkdtwrq.supabase.co", key: "sb_publishable_Gm1ddsSdt9IdYVSLWLyw0g_Mi9f5NTt" };
+const CONFIG = {
+ "url": "https://pzryytraeoietnkdtwrq.supabase.co",
+ "key": "sb_publishable_Gm1ddsSdt9IdYVSLWLyw0g_Mi9f5NTt"
+};
 
-const FILMS = [
-  { id: "rebel-ridge", title: "Rebel Ridge", year: 2024, dir: "Jeremy Saulnier", img: "posters/rebel-ridge.jpg", link: "https://boxd.it/nZum", genre: "Crime · Thriller · Action", trailer: "https://www.youtube.com/watch?v=gF3gZicntIw" },
-  { id: "three-billboards", title: "Three Billboards Outside Ebbing, Missouri", year: 2017, dir: "Martin McDonagh", img: "posters/three-billboards.jpg", link: "https://boxd.it/ceBS", genre: "Crime · Drama", trailer: "https://www.youtube.com/watch?v=nefD7UOhLCo" },
-  { id: "manhunter", title: "Manhunter", year: 1986, dir: "Michael Mann", img: "posters/manhunter.jpg", link: "https://boxd.it/1TOw", genre: "Horror · Thriller · Crime", trailer: "https://www.youtube.com/watch?v=fywNBuzD2SU" },
-  { id: "hannah", title: "Hannah and Her Sisters", year: 1986, dir: "Woody Allen", img: "posters/hannah.jpg", link: "https://boxd.it/23jy", genre: "Comedy · Drama", trailer: "https://www.youtube.com/watch?v=rUJ4xRHBxJ0" },
-  { id: "family-stone", title: "The Family Stone", year: 2005, dir: "Thomas Bezucha", img: "posters/family-stone.jpg", link: "https://boxd.it/1Zja", genre: "Romance · Comedy · Drama", trailer: "https://www.youtube.com/watch?v=ps8DhuMfScQ", vetoed: "Emma said no!" },
-  { id: "slap-shot", title: "Slap Shot", year: 1977, dir: "George Roy Hill", img: "posters/slap-shot.jpg", link: "https://boxd.it/1TtS", genre: "Comedy · Drama", trailer: "https://www.youtube.com/watch?v=vW67agGgWAM" },
-  { id: "sense-sensibility", title: "Sense and Sensibility", year: 2026, dir: "Georgia Oakley", img: "posters/sense-sensibility.jpg", link: "https://boxd.it/VTKG", genre: "Drama · Romance", trailer: "https://www.youtube.com/watch?v=OFLyW0lxFU0" }
-];
-const FILM_IDS = new Set(FILMS.map(f => f.id));
+const POLL = {
+ "id": "wenesday-2026-12-14",
+ "voterKey": "wedpoll-voter",
+ "films": [
+  {
+   "id": "rebel-ridge",
+   "title": "Rebel Ridge",
+   "year": 2024,
+   "dir": "Jeremy Saulnier",
+   "img": "posters/rebel-ridge.jpg",
+   "link": "https://boxd.it/nZum",
+   "genre": "Crime · Thriller · Action",
+   "trailer": "https://www.youtube.com/watch?v=gF3gZicntIw",
+   "slug": "rebel-ridge"
+  },
+  {
+   "id": "three-billboards",
+   "title": "Three Billboards Outside Ebbing, Missouri",
+   "year": 2017,
+   "dir": "Martin McDonagh",
+   "img": "posters/three-billboards.jpg",
+   "link": "https://boxd.it/ceBS",
+   "genre": "Crime · Drama",
+   "trailer": "https://www.youtube.com/watch?v=nefD7UOhLCo",
+   "slug": "three-billboards-outside-ebbing-missouri"
+  },
+  {
+   "id": "manhunter",
+   "title": "Manhunter",
+   "year": 1986,
+   "dir": "Michael Mann",
+   "img": "posters/manhunter.jpg",
+   "link": "https://boxd.it/1TOw",
+   "genre": "Horror · Thriller · Crime",
+   "trailer": "https://www.youtube.com/watch?v=fywNBuzD2SU",
+   "slug": "manhunter"
+  },
+  {
+   "id": "hannah",
+   "title": "Hannah and Her Sisters",
+   "year": 1986,
+   "dir": "Woody Allen",
+   "img": "posters/hannah.jpg",
+   "link": "https://boxd.it/23jy",
+   "genre": "Comedy · Drama",
+   "trailer": "https://www.youtube.com/watch?v=rUJ4xRHBxJ0",
+   "slug": "hannah-and-her-sisters"
+  },
+  {
+   "id": "family-stone",
+   "title": "The Family Stone",
+   "year": 2005,
+   "dir": "Thomas Bezucha",
+   "img": "posters/family-stone.jpg",
+   "link": "https://boxd.it/1Zja",
+   "genre": "Romance · Comedy · Drama",
+   "trailer": "https://www.youtube.com/watch?v=ps8DhuMfScQ",
+   "vetoed": "Emma said no!",
+   "slug": "the-family-stone"
+  },
+  {
+   "id": "slap-shot",
+   "title": "Slap Shot",
+   "year": 1977,
+   "dir": "George Roy Hill",
+   "img": "posters/slap-shot.jpg",
+   "link": "https://boxd.it/1TtS",
+   "genre": "Comedy · Drama",
+   "trailer": "https://www.youtube.com/watch?v=vW67agGgWAM",
+   "slug": "slap-shot"
+  },
+  {
+   "id": "sense-sensibility",
+   "title": "Sense and Sensibility",
+   "year": 2026,
+   "dir": "Georgia Oakley",
+   "img": "posters/sense-sensibility.jpg",
+   "link": "https://boxd.it/VTKG",
+   "genre": "Drama · Romance",
+   "trailer": "https://www.youtube.com/watch?v=OFLyW0lxFU0",
+   "slug": "sense-and-sensibility-2026"
+  }
+ ]
+};
+const MAX_PICKS = 3;
+const NONE = "none"; // an emptied vote slot; the page cannot delete a row, so it blanks it
+const FILMS = POLL.films.slice();
+const filmById = id => FILMS.find(f => f.id === id);
 
 const mem = {};
 const keep = {
@@ -154,29 +277,87 @@ function newId() {
   if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
   return "xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx".replace(/x/g, () => Math.floor(Math.random() * 16).toString(16));
 }
-let voterId = keep.get("wedpoll-voter");
-if (!voterId) { voterId = newId(); keep.set("wedpoll-voter", voterId); }
+// Each browser holds three vote slots, one row each. The first is the id an earlier one-vote page gave this browser.
+const voterKey = POLL.voterKey || "poll-voter-" + POLL.id;
+let slots;
+try { slots = JSON.parse(keep.get(voterKey + "-slots") || "null"); } catch (e) { slots = null; }
+if (!Array.isArray(slots) || slots.length !== MAX_PICKS) {
+  slots = [keep.get(voterKey) || newId()];
+  while (slots.length < MAX_PICKS) slots.push(newId());
+  keep.set(voterKey, slots[0]);
+  keep.set(voterKey + "-slots", JSON.stringify(slots));
+}
+const SLOT_SET = new Set(slots);
 
 const remote = {
   headers() { return { apikey: CONFIG.key, Authorization: "Bearer " + CONFIG.key, "Content-Type": "application/json" }; },
   async list() {
-    const r = await fetch(CONFIG.url + "/rest/v1/movie_poll_votes?select=voter_id,name,pick", { headers: this.headers(), cache: "no-store" });
+    const r = await fetch(CONFIG.url + "/rest/v1/movie_poll_votes?select=voter_id,name,pick&poll=eq." + encodeURIComponent(POLL.id), { headers: this.headers(), cache: "no-store" });
     if (!r.ok) throw new Error("list " + r.status);
     return r.json();
   },
-  async save(v) {
+  async save(rows) {
     const h = this.headers();
     h.Prefer = "resolution=merge-duplicates,return=minimal";
-    const r = await fetch(CONFIG.url + "/rest/v1/movie_poll_votes?on_conflict=voter_id", { method: "POST", headers: h, body: JSON.stringify(v) });
+    const r = await fetch(CONFIG.url + "/rest/v1/movie_poll_votes?on_conflict=voter_id", { method: "POST", headers: h, body: JSON.stringify(rows) });
     if (!r.ok) throw new Error("save " + r.status);
+  },
+  async suggestions() {
+    const r = await fetch(CONFIG.url + "/rest/v1/movie_poll_suggestions?select=film_id,title,year,dir,genre,img,link,trailer,name&order=id&poll=eq." + encodeURIComponent(POLL.id), { headers: this.headers(), cache: "no-store" });
+    if (r.status === 404) return []; // the suggestion table isn't made yet
+    if (!r.ok) throw new Error("suggestions " + r.status);
+    return r.json();
+  },
+  async removed() {
+    const r = await fetch(CONFIG.url + "/rest/v1/movie_poll_removed?select=film_id&poll=eq." + encodeURIComponent(POLL.id), { headers: this.headers(), cache: "no-store" });
+    if (r.status === 404) return [];
+    if (!r.ok) throw new Error("removed " + r.status);
+    return (await r.json()).map(x => x.film_id);
+  },
+  async rpc(fn, args) {
+    const r = await fetch(CONFIG.url + "/rest/v1/rpc/" + fn, { method: "POST", headers: this.headers(), body: JSON.stringify(args) });
+    if (!r.ok) throw new Error(fn + " " + r.status);
+    return r.json().catch(() => null);
+  },
+  async isAdmin(key) { try { return (await this.rpc("movie_poll_is_admin", { p_key: key })) === true; } catch (e) { return false; } },
+  async removeFilm(key, id) { await this.rpc("admin_remove_film", { p_key: key, p_poll: POLL.id, p_film: id }); },
+  async resetVotes(key) { return this.rpc("admin_reset_votes", { p_key: key, p_poll: POLL.id }); },
+  async suggest(link, name) {
+    const taken = FILMS.map(f => f.slug || f.id);
+    const r = await fetch(CONFIG.url + "/rest/v1/rpc/suggest_film", { method: "POST", headers: this.headers(),
+      body: JSON.stringify({ p_poll: POLL.id, p_link: link, p_name: name, p_taken: taken }) });
+    if (r.ok) return r.json();
+    let msg = "";
+    try { msg = (await r.json()).message || ""; } catch (e) {}
+    throw new Error(r.status === 404 ? "Suggestions aren't open yet." : (msg || "That didn't work. Try again."));
   }
 };
 const local = {
-  async list() { try { return JSON.parse(keep.get("wedpoll-demo") || "[]"); } catch (e) { return []; } },
-  async save(v) {
-    const all = (await this.list()).filter(x => x.voter_id !== v.voter_id);
-    all.push(v);
-    keep.set("wedpoll-demo", JSON.stringify(all));
+  read(k) { try { return JSON.parse(keep.get(k + POLL.id) || "[]"); } catch (e) { return []; } },
+  async list() { return this.read("poll-demo-"); },
+  async save(rows) {
+    const ids = new Set(rows.map(v => v.voter_id));
+    const all = this.read("poll-demo-").filter(x => !ids.has(x.voter_id)).concat(rows);
+    keep.set("poll-demo-" + POLL.id, JSON.stringify(all));
+  },
+  async suggestions() { return this.read("poll-demo-sugg-"); },
+  async removed() { return this.read("poll-demo-removed-"); },
+  async isAdmin(key) { return Boolean(key); },
+  async removeFilm(key, id) {
+    keep.set("poll-demo-sugg-" + POLL.id, JSON.stringify(this.read("poll-demo-sugg-").filter(s => s.film_id !== id)));
+    keep.set("poll-demo-removed-" + POLL.id, JSON.stringify(this.read("poll-demo-removed-").concat([id])));
+  },
+  async resetVotes(key) { const n = this.read("poll-demo-").length; keep.set("poll-demo-" + POLL.id, "[]"); return n; },
+  async suggest(link, name) {
+    // The preview can't read Letterboxd, so it makes the card from the link's film name alone.
+    const m = link.match(/letterboxd\.com\/(?:[^\/]+\/)?film\/([a-z0-9-]+)/i);
+    if (!m) throw new Error("In the preview, paste a letterboxd.com/film/… link.");
+    const id = m[1].toLowerCase();
+    if (FILMS.some(f => (f.slug || f.id) === id)) throw new Error("That film is already on the list.");
+    const title = id.replace(/-\d{4}$/, "").split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+    const row = { film_id: id, title, year: "", dir: "", genre: "", img: "", link: "https://letterboxd.com/film/" + id + "/", trailer: null, name };
+    keep.set("poll-demo-sugg-" + POLL.id, JSON.stringify(this.read("poll-demo-sugg-").concat([row])));
+    return row;
   }
 };
 const live = Boolean(CONFIG.url && CONFIG.key);
@@ -185,114 +366,259 @@ const store = live ? remote : local;
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const cards = {};
+const removed = new Set();
 let touched = false;
+let adminKey = null;
+let lastVotes = [];
 
-function build() {
+function picked() { return [...document.querySelectorAll('input[name="pick"]:checked:not(:disabled)')].map(i => i.value); }
+
+function addCard(f) {
   const wrap = $("films");
-  for (const f of FILMS) {
-    const card = el("div", "film");
-    const label = el("label");
-    label.htmlFor = "pick-" + f.id;
-    const img = el("img");
-    img.src = f.img; img.alt = ""; img.width = 360; img.height = 540; img.loading = "lazy";
-    const pick = el("span", "pick");
-    const radio = el("input");
-    radio.type = "radio"; radio.name = "pick"; radio.value = f.id; radio.id = "pick-" + f.id;
-    radio.addEventListener("change", () => { touched = true; });
-    pick.append(radio, el("span", "title", f.title));
-    label.append(img, pick, el("span", "credit", f.year + " · " + f.dir), el("span", "genre", f.genre));
-    const tally = el("div", "tally");
-    const count = el("div", "count");
-    const num = el("span", null, "0 votes");
-    const lead = el("span", "lead"); lead.hidden = true;
-    count.append(num, lead);
-    const bar = el("div", "bar"); bar.setAttribute("aria-hidden", "true");
-    const fill = el("span"); bar.append(fill);
-    const who = el("div", "who");
-    const more = el("a", "more", "On Letterboxd");
-    more.href = f.link; more.target = "_blank"; more.rel = "noopener";
-    more.setAttribute("aria-label", f.title + " on Letterboxd, opens in a new tab");
+  const card = el("div", "film");
+  const label = el("label");
+  label.htmlFor = "pick-" + f.id;
+  let poster;
+  if (f.img) {
+    poster = el("img");
+    poster.src = f.img; poster.alt = ""; poster.width = 360; poster.height = 540; poster.loading = "lazy";
+  } else {
+    poster = el("span", "noposter", f.title);
+    poster.setAttribute("aria-hidden", "true");
+  }
+  const pick = el("span", "pick");
+  const box = el("input");
+  box.type = "checkbox"; box.name = "pick"; box.value = f.id; box.id = "pick-" + f.id;
+  box.addEventListener("change", () => {
+    touched = true;
+    if (box.checked && picked().length > MAX_PICKS) {
+      box.checked = false;
+      say("Three picks at most. Untick one first.", true);
+    } else say("");
+  });
+  pick.append(box, el("span", "title", f.title));
+  label.append(poster, pick);
+  const credit = [f.year, f.dir].filter(Boolean).join(" · ");
+  if (credit) label.append(el("span", "credit", credit));
+  if (f.genre) label.append(el("span", "genre", f.genre));
+  if (f.by) label.append(el("span", "by", "Suggested by " + f.by));
+  const tally = el("div", "tally");
+  const count = el("div", "count");
+  const num = el("span", null, "0 votes");
+  const lead = el("span", "lead"); lead.hidden = true;
+  count.append(num, lead);
+  const bar = el("div", "bar"); bar.setAttribute("aria-hidden", "true");
+  const fill = el("span"); bar.append(fill);
+  const who = el("div", "who");
+  const links = el("div", "links");
+  if (f.trailer) {
     const trailer = el("a", "more", "Watch the trailer");
     trailer.href = f.trailer; trailer.target = "_blank"; trailer.rel = "noopener";
     trailer.setAttribute("aria-label", f.title + " trailer on YouTube, opens in a new tab");
-    const links = el("div", "links");
-    links.append(trailer, more);
-    tally.append(count, bar, who, links);
-    card.append(label, tally);
-    if (f.vetoed) {
-      card.classList.add("vetoed");
-      radio.disabled = true;
-      const veto = el("div", "veto");
-      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      svg.setAttribute("viewBox", "0 0 100 100"); svg.setAttribute("preserveAspectRatio", "none"); svg.setAttribute("aria-hidden", "true");
-      for (const [x1, x2] of [[4, 96], [96, 4]]) {
-        const ln = document.createElementNS("http://www.w3.org/2000/svg", "line");
-        ln.setAttribute("x1", x1); ln.setAttribute("y1", 3); ln.setAttribute("x2", x2); ln.setAttribute("y2", 97);
-        svg.append(ln);
-      }
-      veto.append(svg, el("span", null, f.vetoed));
-      card.append(veto);
+    links.append(trailer);
+  }
+  const more = el("a", "more", "On Letterboxd");
+  more.href = f.link; more.target = "_blank"; more.rel = "noopener";
+  more.setAttribute("aria-label", f.title + " on Letterboxd, opens in a new tab");
+  links.append(more);
+  tally.append(count, bar, who, links);
+  card.append(label, tally);
+  if (f.vetoed) {
+    card.classList.add("vetoed");
+    box.disabled = true;
+    const veto = el("div", "veto");
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 100 100"); svg.setAttribute("preserveAspectRatio", "none"); svg.setAttribute("aria-hidden", "true");
+    for (const [x1, x2] of [[4, 96], [96, 4]]) {
+      const ln = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      ln.setAttribute("x1", x1); ln.setAttribute("y1", 3); ln.setAttribute("x2", x2); ln.setAttribute("y2", 97);
+      svg.append(ln);
     }
-    wrap.append(card);
-    cards[f.id] = { radio, num, lead, fill, who };
+    veto.append(svg, el("span", null, f.vetoed));
+    card.append(veto);
+  }
+  const crown = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  crown.setAttribute("class", "crown"); crown.setAttribute("viewBox", "0 0 64 48"); crown.setAttribute("aria-hidden", "true");
+  crown.innerHTML = '<path d="M6 40 L3 12 L19 25 L32 4 L45 25 L61 12 L58 40 Z" fill="#E8B923" stroke="#9A6B0C" stroke-width="2.5" stroke-linejoin="round"/>' +
+    '<rect x="6" y="38" width="52" height="7" rx="2" fill="#D9A520" stroke="#9A6B0C" stroke-width="2.5"/>' +
+    '<circle cx="32" cy="4.5" r="3.6" fill="#FFF3C4" stroke="#9A6B0C" stroke-width="2"/><circle cx="3.5" cy="12" r="3" fill="#FFF3C4" stroke="#9A6B0C" stroke-width="2"/>' +
+    '<circle cx="60.5" cy="12" r="3" fill="#FFF3C4" stroke="#9A6B0C" stroke-width="2"/><circle cx="32" cy="30" r="3.4" fill="#C0392B" stroke="#9A6B0C" stroke-width="1.5"/>';
+  card.append(crown);
+  const drop = el("button", "drop", "×");
+  drop.type = "button"; drop.hidden = !adminKey;
+  drop.setAttribute("aria-label", "Take " + f.title + " off the poll");
+  drop.addEventListener("click", () => removeFilm(f));
+  card.append(drop);
+  wrap.insertBefore(card, $("suggest-card"));
+  cards[f.id] = { radio: box, num, lead, fill, who, card, drop };
+  if (removed.has(f.id)) hideCard(f.id);
+}
+
+function buildSuggestCard() {
+  const card = el("div", "film suggest");
+  card.id = "suggest-card";
+  const h = el("h2", null, "+ Suggest a film");
+  const p = el("p", null, "Paste its Letterboxd link and the rest fills itself in.");
+  const input = el("input");
+  input.type = "url"; input.id = "suggest-link"; input.placeholder = "letterboxd.com/film/…"; input.autocomplete = "off";
+  input.setAttribute("aria-label", "Letterboxd link of the film to suggest");
+  input.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); suggest(); } });
+  const btn = el("button", null, "Add it");
+  btn.type = "button"; btn.id = "suggest-btn";
+  btn.addEventListener("click", suggest);
+  const note = el("div", "note"); note.id = "suggest-note"; note.setAttribute("role", "status"); note.setAttribute("aria-live", "polite");
+  card.append(h, p, input, btn, note);
+  $("films").append(card);
+}
+
+function hideCard(id) {
+  removed.add(id);
+  const c = cards[id];
+  if (!c) return;
+  c.card.hidden = true;
+  c.radio.checked = false;
+  c.radio.disabled = true;
+}
+
+async function removeFilm(f) {
+  if (!confirm("Take " + f.title + " off the poll? Its card goes for everyone and its votes stop counting.")) return;
+  try {
+    await store.removeFilm(adminKey, f.id);
+    hideCard(f.id);
+    show(lastVotes);
+    say(f.title + " is off the poll.");
+  } catch (e) { say("Couldn't take it off. Try again.", true); }
+}
+
+async function resetVotes() {
+  if (!confirm("Delete every vote in this poll? This can't be undone.")) return;
+  try {
+    const n = await store.resetVotes(adminKey);
+    touched = false;
+    say("Votes reset" + (typeof n === "number" ? " (" + n + " removed)." : "."));
+    await refresh(true);
+  } catch (e) { say("Couldn't reset the votes. Try again.", true); }
+}
+
+function addSuggestions(rows) {
+  for (const s of rows) {
+    if (!s || !s.film_id || filmById(s.film_id)) continue;
+    const f = { id: s.film_id, slug: s.film_id, title: s.title || s.film_id, year: s.year || "", dir: s.dir || "", genre: s.genre || "",
+                img: /^https:\/\/[a-z0-9.-]*ltrbxd\.com\//.test(s.img || "") ? s.img : "",
+                link: /^https:\/\/(letterboxd\.com|boxd\.it)\//.test(s.link || "") ? s.link : "https://letterboxd.com/film/" + encodeURIComponent(s.film_id) + "/",
+                trailer: /^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]+$/.test(s.trailer || "") ? s.trailer : null,
+                by: String(s.name || "someone").slice(0, 30), vetoed: (POLL.vetoes || {})[s.film_id] };
+    FILMS.push(f);
+    addCard(f);
   }
 }
 
 function show(votes) {
+  lastVotes = votes;
+  const counted = votes.filter(v => v && cards[v.pick] && !removed.has(v.pick));
   const by = {};
   for (const f of FILMS) by[f.id] = [];
-  for (const v of votes) if (v && FILM_IDS.has(v.pick)) by[v.pick].push(String(v.name || "Someone").slice(0, 30));
-  const total = votes.filter(v => v && FILM_IDS.has(v.pick)).length;
+  for (const v of counted) by[v.pick].push(String(v.name || "Someone").slice(0, 30));
+  const total = counted.length;
   const top = Math.max(0, ...FILMS.map(f => by[f.id].length));
-  const leaders = FILMS.filter(f => top > 0 && by[f.id].length === top).length;
+  const leaders = FILMS.filter(f => top > 0 && by[f.id].length === top && !removed.has(f.id)).length;
   for (const f of FILMS) {
     const c = cards[f.id], n = by[f.id].length;
     c.num.textContent = n + (n === 1 ? " vote" : " votes");
     c.lead.hidden = !(top > 0 && n === top);
+    c.card.classList.toggle("leading", top > 0 && n === top && !removed.has(f.id));
     c.lead.textContent = leaders > 1 ? "Tied" : "Leading";
-    c.fill.style.width = total ? Math.round(100 * n / total) + "%" : "0";
+    c.fill.style.width = top ? Math.round(100 * n / top) + "%" : "0";
     c.who.textContent = by[f.id].join(", ");
   }
   $("total").textContent = total === 0 ? "No votes yet." : total + (total === 1 ? " vote so far." : " votes so far.");
-  const mine = votes.find(v => v && v.voter_id === voterId);
-  if (mine) {
-    $("cast-btn").textContent = "Change my vote";
-    if (!touched && cards[mine.pick] && !cards[mine.pick].radio.disabled) cards[mine.pick].radio.checked = true;
-  }
+  const mine = counted.filter(v => SLOT_SET.has(v.voter_id)).map(v => v.pick);
+  $("cast-btn").textContent = mine.length ? "Change my votes" : "Cast my votes";
+  if (!touched) for (const f of FILMS) if (!cards[f.id].radio.disabled) cards[f.id].radio.checked = mine.includes(f.id);
 }
 
 function say(text, err) { const s = $("status"); s.textContent = text; s.className = err ? "err" : ""; }
 
 async function refresh(quiet) {
-  try { show(await store.list()); }
-  catch (e) { if (!quiet) say("Couldn't load the votes. Check your connection and reload the page.", true); }
+  try {
+    try { for (const id of await store.removed()) hideCard(id); } catch (e) {}
+    try { addSuggestions(await store.suggestions()); } catch (e) {}
+    show(await store.list());
+  } catch (e) { if (!quiet) say("Couldn't load the votes. Check your connection and reload the page.", true); }
+}
+
+async function suggest() {
+  const input = $("suggest-link"), btn = $("suggest-btn"), note = $("suggest-note");
+  const tell = (text, err) => { note.textContent = text; note.className = err ? "note err" : "note"; };
+  let link = input.value.trim();
+  const name = $("voter-name").value.trim();
+  if (!link) { tell("Paste a Letterboxd link first.", true); input.focus(); return; }
+  if (!/^https?:\/\//i.test(link)) link = "https://" + link;
+  if (!/^https:\/\/(www\.)?(letterboxd\.com|boxd\.it)\//i.test(link.replace(/^http:/i, "https:"))) { tell("That isn't a Letterboxd link.", true); input.focus(); return; }
+  if (!name) { tell("Sign your name below first.", true); $("voter-name").focus(); return; }
+  btn.disabled = true;
+  tell("Looking it up on Letterboxd…");
+  try {
+    const row = await store.suggest(link, name.slice(0, 30));
+    keep.set("poll-name", name);
+    addSuggestions([row]);
+    show(lastVotes);
+    input.value = "";
+    tell("Added " + row.title + ". Tick it to vote for it.");
+  } catch (e) {
+    tell(e.message || "That didn't work. Try again.", true);
+  }
+  btn.disabled = false;
 }
 
 $("poll").addEventListener("submit", async ev => {
   ev.preventDefault();
-  const chosen = document.querySelector('input[name="pick"]:checked:not(:disabled)');
+  const chosen = picked();
   const nameBox = $("voter-name");
   const name = nameBox.value.trim();
-  if (!chosen) { say("Pick a film first.", true); cards[(FILMS.find(f => !f.vetoed) || FILMS[0]).id].radio.focus(); return; }
+  const mine = lastVotes.filter(v => v && SLOT_SET.has(v.voter_id));
+  if (!chosen.length && !mine.some(v => cards[v.pick] && !removed.has(v.pick))) { say("Pick a film first.", true); const first = FILMS.find(f => !f.vetoed && !removed.has(f.id)); if (first) cards[first.id].radio.focus(); return; }
+  if (chosen.length > MAX_PICKS) { say("Three picks at most. Untick one first.", true); return; }
   if (!name) { say("Sign your name so the others know whose vote it is.", true); nameBox.focus(); return; }
+  // One row per slot: the picks in order, and "none" in any slot this browser used before but no longer needs.
+  const used = new Set(mine.map(v => v.voter_id));
+  const rows = [];
+  slots.forEach((id, i) => {
+    if (i < chosen.length) rows.push({ poll: POLL.id, voter_id: id, name: name.slice(0, 30), pick: chosen[i] });
+    else if (used.has(id)) rows.push({ poll: POLL.id, voter_id: id, name: name.slice(0, 30), pick: NONE });
+  });
   const btn = $("cast-btn");
   btn.disabled = true;
-  say("Saving your vote…");
+  say(chosen.length ? "Saving your votes…" : "Taking back your votes…");
   try {
-    await store.save({ voter_id: voterId, name: name.slice(0, 30), pick: chosen.value });
-    keep.set("wedpoll-name", name);
+    await store.save(rows);
+    keep.set("poll-name", name);
     touched = false;
-    const film = FILMS.find(f => f.id === chosen.value);
-    say("Vote saved: " + film.title + ".");
+    const titles = chosen.map(id => filmById(id).title);
+    say(titles.length ? "Votes saved: " + titles.join(", ") + "." : "Your votes are taken back.");
     await refresh(true);
   } catch (e) {
-    say("Your vote didn't save. Check your connection and try again.", true);
+    say("Your votes didn't save. Check your connection and try again.", true);
   }
   btn.disabled = false;
 });
 
-build();
-$("voter-name").value = keep.get("wedpoll-name") || "";
+async function setUpAdmin() {
+  // Jake opens the page once with #admin=<his key>; this browser then keeps the key. No one else has it.
+  const m = location.hash.match(/^#admin=([A-Za-z0-9_-]+)$/);
+  if (m) { keep.set("poll-admin-key", m[1]); history.replaceState(null, "", location.pathname + location.search); }
+  const key = keep.get("poll-admin-key");
+  if (!key || !(await store.isAdmin(key))) return;
+  adminKey = key;
+  for (const id in cards) cards[id].drop.hidden = false;
+  $("admin").hidden = false;
+}
+$("reset-btn").addEventListener("click", resetVotes);
+
+buildSuggestCard();
+for (const f of FILMS) addCard(f);
+setUpAdmin();
+$("voter-name").value = keep.get("poll-name") || keep.get("wedpoll-name") || "";
 $("banner").hidden = live;
 refresh(false);
 if (live) setInterval(() => { if (!document.hidden) refresh(true); }, 15000);
