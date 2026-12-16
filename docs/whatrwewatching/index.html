@@ -293,7 +293,7 @@ const SLOT_SET = new Set(slots);
 const remote = {
   headers() { return { apikey: CONFIG.key, Authorization: "Bearer " + CONFIG.key, "Content-Type": "application/json" }; },
   async list() {
-    const r = await fetch(CONFIG.url + "/rest/v1/movie_poll_votes?select=voter_id,name,pick&poll=eq." + encodeURIComponent(POLL.id), { headers: this.headers(), cache: "no-store" });
+    const r = await fetch(CONFIG.url + "/rest/v1/movie_poll_votes?select=voter_id,name,pick,updated_at&poll=eq." + encodeURIComponent(POLL.id), { headers: this.headers(), cache: "no-store" });
     if (!r.ok) throw new Error("list " + r.status);
     return r.json();
   },
@@ -514,9 +514,18 @@ function addSuggestions(rows) {
   }
 }
 
+// A name counts once: only the ballot last cast under it, from whichever browser. One save gives all its rows the same time.
+const nameKey = n => String(n || "").trim().replace(/\s+/g, " ").toLowerCase();
+const when = v => Date.parse(v.updated_at) || 0;
+function currentVotes(votes) {
+  const newest = {};
+  for (const v of votes) if (v) newest[nameKey(v.name)] = Math.max(newest[nameKey(v.name)] || 0, when(v));
+  return votes.filter(v => v && when(v) === newest[nameKey(v.name)]);
+}
+
 function show(votes) {
   lastVotes = votes;
-  const counted = votes.filter(v => v && cards[v.pick] && !removed.has(v.pick));
+  const counted = currentVotes(votes).filter(v => v && cards[v.pick] && !removed.has(v.pick));
   const by = {};
   for (const f of FILMS) by[f.id] = [];
   for (const v of counted) by[v.pick].push(String(v.name || "Someone").slice(0, 30));
@@ -578,15 +587,18 @@ $("poll").addEventListener("submit", async ev => {
   const nameBox = $("voter-name");
   const name = nameBox.value.trim();
   const mine = lastVotes.filter(v => v && SLOT_SET.has(v.voter_id));
-  if (!chosen.length && !mine.some(v => cards[v.pick] && !removed.has(v.pick))) { say("Pick a film first.", true); const first = FILMS.find(f => !f.vetoed && !removed.has(f.id)); if (first) cards[first.id].radio.focus(); return; }
+  if (!chosen.length && !currentVotes(lastVotes).some(v => SLOT_SET.has(v.voter_id) && cards[v.pick] && !removed.has(v.pick))) { say("Pick a film first.", true); const first = FILMS.find(f => !f.vetoed && !removed.has(f.id)); if (first) cards[first.id].radio.focus(); return; }
   if (chosen.length > MAX_PICKS) { say("Three picks at most. Untick one first.", true); return; }
   if (!name) { say("Sign your name so the others know whose vote it is.", true); nameBox.focus(); return; }
   // One row per slot: the picks in order, and "none" in any slot this browser used before but no longer needs.
   const used = new Set(mine.map(v => v.voter_id));
   const rows = [];
+  const same = lastVotes.filter(v => v && nameKey(v.name) === nameKey(name));
+  const replaces = currentVotes(same).some(v => !SLOT_SET.has(v.voter_id) && v.pick !== NONE);
+  const stamp = new Date(Math.max(Date.now(), ...same.map(v => when(v) + 1))).toISOString(); // later than any earlier ballot, even if this clock is slow
   slots.forEach((id, i) => {
-    if (i < chosen.length) rows.push({ poll: POLL.id, voter_id: id, name: name.slice(0, 30), pick: chosen[i] });
-    else if (used.has(id)) rows.push({ poll: POLL.id, voter_id: id, name: name.slice(0, 30), pick: NONE });
+    if (i < chosen.length) rows.push({ poll: POLL.id, voter_id: id, name: name.slice(0, 30), pick: chosen[i], updated_at: stamp });
+    else if (used.has(id)) rows.push({ poll: POLL.id, voter_id: id, name: name.slice(0, 30), pick: NONE, updated_at: stamp });
   });
   const btn = $("cast-btn");
   btn.disabled = true;
@@ -596,7 +608,7 @@ $("poll").addEventListener("submit", async ev => {
     keep.set("poll-name", name);
     touched = false;
     const titles = chosen.map(id => filmById(id).title);
-    say(titles.length ? "Votes saved: " + titles.join(", ") + "." : "Your votes are taken back.");
+    say(titles.length ? "Votes saved: " + titles.join(", ") + "." + (replaces ? " They replace the earlier votes signed " + name + "." : "") : "Your votes are taken back.");
     await refresh(true);
   } catch (e) {
     say("Your votes didn't save. Check your connection and try again.", true);
