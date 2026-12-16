@@ -141,6 +141,9 @@ footer p { margin: 0; font: 600 1.6rem/1.1 var(--hand); color: var(--accent); }
 }
 .admin strong { font: 600 0.68rem var(--serif); letter-spacing: 0.12em; text-transform: uppercase; color: var(--stamp); }
 .admin span { flex: 1 1 12rem; font-size: 0.85rem; color: var(--muted); }
+.voters { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.voters li { display: flex; align-items: center; gap: 0.4rem; max-width: 100%; padding: 0.2rem 0.25rem 0.2rem 0.7rem; border: 1px solid var(--rule-2); border-radius: 2rem; background: var(--photo); font-size: 0.9rem; overflow-wrap: anywhere; }
+.admin .voters button { flex: none; width: 2rem; height: 2rem; min-height: 0; padding: 0; border-radius: 50%; font: 700 1.1rem/1 var(--serif); }
 .admin button { font-size: 1rem; min-height: 2.5rem; padding: 0 1rem; background: var(--stamp); box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .bar span, .film { transition: none; } }
 </style>
@@ -154,8 +157,9 @@ footer p { margin: 0; font: 600 1.6rem/1.1 var(--hand); color: var(--accent); }
   </header>
   <p class="banner" id="banner" hidden>Preview · votes stay in this browser</p>
   <div class="admin" id="admin" hidden>
-    <strong>Admin</strong><span>Only this browser sees the × on each card and this button.</span>
+    <strong>Admin</strong><span>Only this browser sees this box and the × on each card. The × by a name deletes that person's votes.</span>
     <button type="button" id="reset-btn">Reset votes</button>
+    <ul class="voters" id="voters" aria-label="Who has voted"></ul>
   </div>
   <form id="poll" novalidate>
     <fieldset>
@@ -323,6 +327,7 @@ const remote = {
   async isAdmin(key) { try { return (await this.rpc("movie_poll_is_admin", { p_key: key })) === true; } catch (e) { return false; } },
   async removeFilm(key, id) { await this.rpc("admin_remove_film", { p_key: key, p_poll: POLL.id, p_film: id }); },
   async resetVotes(key) { return this.rpc("admin_reset_votes", { p_key: key, p_poll: POLL.id }); },
+  async removeVotes(key, ids) { return this.rpc("admin_remove_votes", { p_key: key, p_poll: POLL.id, p_voters: ids }); },
   async suggest(link, name) {
     const taken = FILMS.map(f => f.slug || f.id);
     const r = await fetch(CONFIG.url + "/rest/v1/rpc/suggest_film", { method: "POST", headers: this.headers(),
@@ -349,6 +354,11 @@ const local = {
     keep.set("poll-demo-removed-" + POLL.id, JSON.stringify(this.read("poll-demo-removed-").concat([id])));
   },
   async resetVotes(key) { const n = this.read("poll-demo-").length; keep.set("poll-demo-" + POLL.id, "[]"); return n; },
+  async removeVotes(key, ids) {
+    const all = this.read("poll-demo-"), left = all.filter(v => !ids.includes(v.voter_id));
+    keep.set("poll-demo-" + POLL.id, JSON.stringify(left));
+    return all.length - left.length;
+  },
   async suggest(link, name) {
     // The preview can't read Letterboxd, so it makes the card from the link's film name alone.
     const m = link.match(/letterboxd\.com\/(?:[^\/]+\/)?film\/([a-z0-9-]+)/i);
@@ -501,6 +511,37 @@ async function resetVotes() {
   } catch (e) { say("Couldn't reset the votes. Try again.", true); }
 }
 
+// Every ballot under the name goes, the uncounted older ones too: otherwise the next oldest would start to count.
+async function removeVoter(name) {
+  if (!confirm("Delete all votes signed " + name + "? This can't be undone.")) return;
+  try {
+    const ids = (await store.list()).filter(v => v && nameKey(v.name) === nameKey(name)).map(v => v.voter_id);
+    const n = ids.length ? await store.removeVotes(adminKey, ids) : 0;
+    if (ids.some(id => SLOT_SET.has(id))) touched = false;
+    say(n ? "Votes signed " + name + " are deleted." : "There were no votes signed " + name + " left to delete.");
+    await refresh(true);
+  } catch (e) { say("Couldn't delete those votes. Try again.", true); }
+}
+
+function showVoters(votes) {
+  if (!adminKey) return;
+  const people = new Map();
+  for (const v of currentVotes(votes)) {
+    if (v.pick === NONE) continue;
+    const k = nameKey(v.name), p = people.get(k) || { name: String(v.name || ""), n: 0 };
+    p.n++;
+    people.set(k, p);
+  }
+  $("voters").replaceChildren(...[...people.values()].sort((a, b) => a.name.localeCompare(b.name)).map(p => {
+    const li = el("li"), x = el("button", null, "×");
+    x.type = "button";
+    x.setAttribute("aria-label", "Delete the votes signed " + p.name);
+    x.addEventListener("click", () => removeVoter(p.name));
+    li.append(el("span", null, p.name + " · " + p.n), x);
+    return li;
+  }));
+}
+
 function addSuggestions(rows) {
   for (const s of rows) {
     if (!s || !s.film_id || filmById(s.film_id)) continue;
@@ -525,6 +566,7 @@ function currentVotes(votes) {
 
 function show(votes) {
   lastVotes = votes;
+  showVoters(votes);
   const counted = currentVotes(votes).filter(v => v && cards[v.pick] && !removed.has(v.pick));
   const by = {};
   for (const f of FILMS) by[f.id] = [];
@@ -625,6 +667,7 @@ async function setUpAdmin() {
   adminKey = key;
   for (const id in cards) cards[id].drop.hidden = false;
   $("admin").hidden = false;
+  showVoters(lastVotes);
 }
 $("reset-btn").addEventListener("click", resetVotes);
 
