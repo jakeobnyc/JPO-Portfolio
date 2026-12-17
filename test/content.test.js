@@ -7,15 +7,15 @@ import { sectionFor } from '../src/lib/oldLinks.js'
 
 const all = [...posters, ...listed]
 
-test('17 posters lead with Weapons, and every poster file exists', () => {
-  assert.equal(posters.length, 17)
+test('16 posters lead with Weapons, and every poster file exists', () => {
+  assert.equal(posters.length, 16)
   assert.equal(posters[0].title, 'Weapons')
   for (const c of posters) assert.ok(existsSync(`public${c.poster}`), c.title)
 })
 
 test('every credit has a title, role and year, and no title repeats', () => {
   for (const c of all) assert.ok(c.title && c.role && /^20\d\d$/.test(c.year), c.title)
-  assert.equal(new Set(all.map((c) => c.title)).size, 25)
+  assert.equal(new Set(all.map((c) => c.title)).size, 24)
 })
 
 test('only the three shorts with no IMDb page are unlinked', () => {
@@ -60,7 +60,7 @@ test('nothing retired is left in the source', () => {
   const files = readdirSync('src', { recursive: true }).filter((f) => /\.(jsx?|css)$/.test(f))
   for (const f of files) {
     const text = readFileSync(`src/${f}`, 'utf8').replaceAll('#/pwhl', '')
-    assert.doesNotMatch(text, /pwhl|nominat|DF Toolkit/i, f)
+    assert.doesNotMatch(text, /pwhl|nominat|DF Toolkit|Bodyguard/i, f)
   }
   assert.ok(!existsSync('public/PWHL') && !existsSync('public/toolbox'))
 })

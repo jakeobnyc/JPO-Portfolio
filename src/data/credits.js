@@ -91,15 +91,6 @@ export const posters = [
     imdb: 'https://www.imdb.com/title/tt20315818/',
   },
   {
-    title: 'Bodyguard of Lies',
-    year: '2025',
-    role: 'Assistant Sound Editor',
-    type: 'Documentary',
-    description: 'Dir. Dan Krauss · Paramount+',
-    poster: '/posters/bodyguard.jpg',
-    imdb: 'https://www.imdb.com/title/tt36589896/',
-  },
-  {
     title: 'Lightworkers',
     year: '2026',
     role: 'Dialogue Editor',
