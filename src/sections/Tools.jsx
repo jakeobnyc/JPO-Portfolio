@@ -22,9 +22,6 @@ export default function Tools() {
             </article>
           ))}
         </div>
-        <p className="share">
-          Interested in using any of these tools? <a href="mailto:jakeobnyc@gmail.com">Get in touch</a>.
-        </p>
       </div>
     </section>
   )
