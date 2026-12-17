@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import Spectrogram from '../components/Spectrogram'
 
-const burnedIn = (width) => ({
+const nameOverSignal = (width) => ({
   map: 'ember',
   seed: 'burn',
+  textColor: '#E0A526', // the site's mustard
   text: width > 700 ? ["Jake P. O'Brien"] : ['Jake P.', "O'Brien"],
 })
 
@@ -13,7 +14,7 @@ export default function Title() {
   return (
     <header id="top" className="title">
       <h1 className="visually-hidden">Jake P. O'Brien</h1>
-      <Spectrogram options={burnedIn} onTextBottom={setBottom} />
+      <Spectrogram options={nameOverSignal} onTextBottom={setBottom} />
       <nav aria-label="Site">
         <a href="#credits">Credits</a>
         <a href="#tools">Tools</a>

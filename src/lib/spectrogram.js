@@ -1,5 +1,5 @@
 // Draws a speech-like spectrogram on a canvas: words, gliding harmonics, formants,
-// fricative bursts and stop clicks. With `text`, the words are burned into the signal.
+// fricative bursts and stop clicks. With `text`, the words are drawn over it in `textColor`.
 // The same seed always draws the same picture.
 
 const MAPS = {
@@ -66,9 +66,9 @@ function speech(width, r) {
 
 const CENTER = 0.52 // where the text sits, as a share of the height
 
-// Draws the text once to find which pixels it covers. Returns the mask and where the text ends.
-function textMask(x, W, H, lines) {
-  x.fillStyle = '#fff'
+// Draws the text over the picture. `dpr` is screen pixels per CSS pixel. Returns where the text ends.
+function drawText(x, W, H, lines, color, dpr) {
+  x.fillStyle = color
   x.textAlign = 'center'
   x.textBaseline = 'middle'
   const font = (px) => `700 ${px}px "Bodoni Moda", serif`
@@ -77,31 +77,32 @@ function textMask(x, W, H, lines) {
   const widest = Math.max(...lines.map((t) => x.measureText(t).width))
   size = Math.min(size, (size * W * 0.9) / widest)
   x.font = font(size)
-  x.filter = 'blur(1px)'
   const half = (lines.length - 1) / 2
   // A thin outline thickens Bodoni's hairlines, which otherwise sink into the signal
-  x.strokeStyle = '#fff'
+  x.strokeStyle = color
   x.lineJoin = 'round'
-  x.lineWidth = Math.max(1.5, size * 0.008)
+  x.lineWidth = Math.max(1.5 * dpr, size * 0.008)
   lines.forEach((t, i) => {
     const y = H * CENTER + (i - half) * size * 0.92
     x.fillText(t, W / 2, y)
     x.strokeText(t, W / 2, y)
   })
-  x.filter = 'none'
-  return { mask: x.getImageData(0, 0, W, H).data, bottom: CENTER + ((half * 0.92 + 0.36) * size) / H }
+  return CENTER + ((half * 0.92 + 0.36) * size) / H
 }
 
 // Returns how far down the text ends, from 0 to 1, or null without text.
-export function drawSpectrogram(canvas, { map, seed, floor = 0.1, gain = 1, top = 1, text }) {
+export function drawSpectrogram(canvas, { map, seed, floor = 0.1, gain = 1, top = 1, text, textColor }) {
   const box = canvas.getBoundingClientRect()
   if (!box.width || !box.height) return null
   const r = random(seed)
   const scale = text ? Math.min(1, 1800 / box.width, 1400 / box.height) : 1
-  const W = (canvas.width = text ? Math.round(box.width * scale) : Math.round(Math.min(1600, box.width)))
-  const H = (canvas.height = text ? Math.round(box.height * scale) : Math.round(Math.min(700, box.height)))
-  const x = canvas.getContext('2d', { willReadFrequently: true })
-  const name = text ? textMask(x, W, H, text) : null
+  const W = text ? Math.round(box.width * scale) : Math.round(Math.min(1600, box.width))
+  const H = text ? Math.round(box.height * scale) : Math.round(Math.min(700, box.height))
+  // With text, the signal is drawn on its own canvas and scaled up under full-resolution letters
+  const signal = text ? document.createElement('canvas') : canvas
+  signal.width = W
+  signal.height = H
+  const x = signal.getContext('2d')
   const cols = speech(W, r)
   const image = x.createImageData(W, H)
   const colors = colorTable(map)
@@ -122,15 +123,7 @@ export function drawSpectrogram(canvas, { map, seed, floor = 0.1, gain = 1, top 
       }
       if (p.s) v += p.s * Math.exp(-(((y - 0.72) / 0.24) ** 2)) * (0.4 + r() * 0.9) * gain
       if (p.c) v += p.c * (0.3 + r() * 0.4) * (1 - y * 0.5) * gain
-      if (name) {
-        const a = name.mask[at + 3] / 255
-        if (a) {
-          const stripe = Math.pow(0.5 + 0.5 * Math.cos((2 * Math.PI * y) / 0.026 + Math.sin(i * 0.03) * 1.2), 2)
-          v = v * (1 - a) + a * (0.62 + 0.3 * stripe + r() * 0.12)
-        } else {
-          v *= 0.7
-        }
-      }
+      if (text) v *= 0.7 // dimmed so the words stand out
       const c = Math.max(0, Math.min(255, Math.floor(v * 255))) * 3
       image.data[at] = colors[c]
       image.data[at + 1] = colors[c + 1]
@@ -139,5 +132,12 @@ export function drawSpectrogram(canvas, { map, seed, floor = 0.1, gain = 1, top 
     }
   }
   x.putImageData(image, 0, 0)
-  return name ? name.bottom : null
+  if (!text) return null
+
+  const dpr = Math.max(1, window.devicePixelRatio || 1)
+  canvas.width = Math.round(box.width * dpr)
+  canvas.height = Math.round(box.height * dpr)
+  const out = canvas.getContext('2d')
+  out.drawImage(signal, 0, 0, canvas.width, canvas.height)
+  return drawText(out, canvas.width, canvas.height, text, textColor, dpr)
 }
