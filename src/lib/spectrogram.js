@@ -79,7 +79,15 @@ function textMask(x, W, H, lines) {
   x.font = font(size)
   x.filter = 'blur(1px)'
   const half = (lines.length - 1) / 2
-  lines.forEach((t, i) => x.fillText(t, W / 2, H * CENTER + (i - half) * size * 0.92))
+  // A thin outline thickens Bodoni's hairlines, which otherwise sink into the signal
+  x.strokeStyle = '#fff'
+  x.lineJoin = 'round'
+  x.lineWidth = Math.max(1.5, size * 0.008)
+  lines.forEach((t, i) => {
+    const y = H * CENTER + (i - half) * size * 0.92
+    x.fillText(t, W / 2, y)
+    x.strokeText(t, W / 2, y)
+  })
   x.filter = 'none'
   return { mask: x.getImageData(0, 0, W, H).data, bottom: CENTER + ((half * 0.92 + 0.36) * size) / H }
 }
