@@ -1,57 +1,23 @@
-import styles from './Contact.module.css'
-
 const links = [
-  {
-    label: 'Email',
-    href: 'mailto:jakeobnyc@gmail.com',
-    display: 'jakeobnyc@gmail.com',
-  },
-  {
-    label: 'IMDb',
-    href: 'https://www.imdb.com/name/nm14477749/',
-    display: 'imdb.com/name/nm14477749',
-  },
-  {
-    label: 'Instagram',
-    href: 'https://www.instagram.com/jaketheirishman',
-    display: '@jaketheirishman',
-  },
-  {
-    label: 'LinkedIn',
-    href: 'https://www.linkedin.com/in/jake-obrien-nyc/',
-    display: 'linkedin.com/in/jake-obrien-nyc',
-  },
+  ['mailto:jakeobnyc@gmail.com', 'jakeobnyc@gmail.com'],
+  ['https://www.imdb.com/name/nm14477749/', 'imdb.com/name/nm14477749'],
+  ['https://www.instagram.com/jaketheirishman', '@jaketheirishman'],
+  ['https://www.linkedin.com/in/jake-obrien-nyc/', 'linkedin.com/in/jake-obrien-nyc'],
 ]
 
 export default function Contact() {
   return (
-    <section id="contact" className={styles.section}>
-      <div className={styles.inner}>
-        <div className={styles.header}>
-          <span className={styles.label}>Contact</span>
-          <p className={styles.sub}>
-            Available for features, episodic, and shorts. Based in Brooklyn, NY.
-          </p>
-        </div>
-        <ul className={styles.list}>
-          {links.map((link) => (
-            <li key={link.label} className={styles.item}>
-              <span className={styles.linkLabel}>{link.label}</span>
-              <a
-                href={link.href}
-                target={link.href.startsWith('mailto') ? undefined : '_blank'}
-                rel="noopener noreferrer"
-                className={styles.link}
-              >
-                {link.display}
-              </a>
-            </li>
-          ))}
-        </ul>
-        <p className={styles.footer}>
-          &copy; {new Date().getFullYear()} Jake Patrick O'Brien · MPEG. All rights reserved.
-        </p>
+    <section id="contact" className="contact">
+      <div className="details">
+        <h2>Contact</h2>
+        <p>Available for features, episodic, and shorts. Based in Brooklyn, NY.</p>
+        {links.map(([href, label]) => <a key={href} href={href}>{label}</a>)}
       </div>
+      <div
+        className="photo"
+        role="img"
+        aria-label="Jake in headphones, drinking coffee and holding a microphone in a blimp"
+      />
     </section>
   )
 }
